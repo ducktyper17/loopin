@@ -1,26 +1,211 @@
 @import "tailwindcss";
 
+/* ============ THEME: warm, low-contrast, dual-mode ============ */
+/* Dark is the default. Light overrides under [data-theme="light"]. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #161310;
+  --bg-2: #1d1813;
+  --glass: rgba(255, 248, 240, 0.045);
+  --glass-2: rgba(255, 248, 240, 0.075);
+  --border: rgba(255, 245, 235, 0.09);
+  --border-bright: rgba(255, 245, 235, 0.16);
+
+  --text: #ece4d8;
+  --muted: #a99d8d;
+  --faint: #74695b;
+
+  --accent: #f0846a;        /* loop coral - the single brand pop */
+  --accent-bright: #f6a08b;
+  --accent-2: #e6b15c;      /* warm amber, secondary */
+  --accent-deep: #d9684f;   /* gradient end / pressed */
+  --accent-soft: rgba(240, 132, 106, 0.14);
+
+  --good: #74c098;
+  --warn: #e3b14e;
+  --bad: #e87b75;
+
+  --c-coffee: #d9a05b;
+  --c-sports: #74c098;
+  --c-travel: #6ab3d6;
+  --c-custom: #e08a9e;
+
+  --orb1: rgba(240, 132, 106, 0.11);
+  --orb2: rgba(230, 177, 92, 0.07);
+  --shadow: 0 12px 40px -20px rgba(0, 0, 0, 0.7);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="light"] {
+  --bg: #faf5ee;
+  --bg-2: #f2ece2;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-2: rgba(255, 255, 255, 0.9);
+  --border: rgba(60, 45, 30, 0.1);
+  --border-bright: rgba(60, 45, 30, 0.18);
+
+  --text: #2e2820;
+  --muted: #7c7163;
+  --faint: #a99d8c;
+
+  --accent: #e76a4f;
+  --accent-bright: #d65b41;
+  --accent-2: #d09a45;
+  --accent-deep: #cf5b42;
+  --accent-soft: rgba(231, 106, 79, 0.12);
+
+  --good: #2f9d68;
+  --warn: #bd8829;
+  --bad: #d85f57;
+
+  --c-coffee: #c98a3e;
+  --c-sports: #2f9d68;
+  --c-travel: #3a93bd;
+  --c-custom: #cf6f87;
+
+  --orb1: rgba(231, 106, 79, 0.07);
+  --orb2: rgba(208, 154, 69, 0.05);
+  --shadow: 0 10px 30px -18px rgba(80, 60, 40, 0.25);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* { box-sizing: border-box; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* one soft, warm ambient wash - no rainbow orbs */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 12% -5%, var(--orb1), transparent 70%),
+    radial-gradient(45% 40% at 100% 0%, var(--orb2), transparent 70%);
+}
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+h1, h2, h3 { font-family: var(--font-display), var(--font-sans), sans-serif; letter-spacing: -0.02em; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 28px 20px 96px; }
+
+/* ---- cards (soft, low-contrast) ---- */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: var(--shadow);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+a.card:hover, .tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-bright);
+  box-shadow: 0 18px 44px -22px color-mix(in oklab, var(--accent) 55%, transparent);
+  background: var(--glass-2);
+}
+
+.tile { position: relative; overflow: hidden; }
+.tile .tile-icon {
+  width: 46px; height: 46px; border-radius: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700; font-family: var(--font-display);
+  color: var(--tile-accent, var(--accent));
+  background: color-mix(in oklab, var(--tile-accent, var(--accent)) 16%, transparent);
+  border: 1px solid color-mix(in oklab, var(--tile-accent, var(--accent)) 30%, transparent);
+}
+.tile::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(80% 60% at 50% -10%, color-mix(in oklab, var(--tile-accent, var(--accent)) 12%, transparent), transparent 70%);
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.tile:hover::after { opacity: 1; }
+
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+
+/* ---- pills, tags ---- */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--glass-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 11px; font-size: 12px; color: var(--muted);
+  backdrop-filter: blur(8px);
+}
+.tag {
+  display: inline-block; background: var(--glass-2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 4px 9px; font-size: 12px; margin: 2px; color: var(--muted);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+/* ---- buttons ---- */
+.btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: #fff; border: none; border-radius: 12px;
+  padding: 11px 18px; font-weight: 600; cursor: pointer; font-size: 14px;
+  box-shadow: 0 8px 22px -12px color-mix(in oklab, var(--accent) 80%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 12px 26px -12px color-mix(in oklab, var(--accent) 90%, transparent); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; transform: none; filter: grayscale(0.3); }
+.btn-ghost { background: var(--glass-2); border: 1px solid var(--border); color: var(--text); box-shadow: none; }
+.btn-ghost:hover { border-color: var(--border-bright); background: var(--glass); box-shadow: none; }
+.btn-block { width: 100%; }
+
+/* ---- inputs ---- */
+.input, .select, textarea {
+  width: 100%; background: color-mix(in oklab, var(--bg-2) 70%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 11px 13px; color: var(--text); font-size: 14px;
+  font-family: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease; outline: none;
+}
+.input:focus, .select:focus, textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.input::placeholder, textarea::placeholder { color: var(--faint); }
+.label { font-size: 12px; color: var(--muted); margin-bottom: 7px; display: block; font-weight: 500; }
+a { color: inherit; text-decoration: none; }
+
+/* ---- score bars ---- */
+.bar { height: 7px; border-radius: 999px; background: color-mix(in oklab, var(--text) 9%, transparent); overflow: hidden; }
+.bar > span {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.fade-up { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* warm gradient text - works on both themes */
+.grad-text {
+  background: linear-gradient(110deg, var(--accent) 10%, var(--accent-2) 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* theme toggle */
+.theme-toggle {
+  padding: 7px 13px; border-radius: 10px; cursor: pointer;
+  background: var(--glass-2); border: 1px solid var(--border); color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.theme-toggle:hover { color: var(--text); }
+.theme-toggle:hover { border-color: var(--border-bright); }
+
+/* ---------- mobile ---------- */
+@media (max-width: 640px) {
+  .container { padding: 20px 14px 96px; }
+  .card { padding: 16px; border-radius: 16px; }
+  .row-2 { grid-template-columns: 1fr; }
+  .hide-sm { display: none !important; }
+  .btn { padding: 13px 18px; }
+  .tag { padding: 6px 11px; }
+  input, textarea, select { font-size: 16px !important; }
 }

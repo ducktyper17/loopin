@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LoopIn — the matching layer for real-life intent
 
-## Getting Started
+You don't browse people. You post a **plan**. One engine matches any intent —
+coffee, sports, travel, and beyond — on timing, location, vibe, and trust, then
+**honestly** tells you who fits, who doesn't, and *why*.
 
-First, run the development server:
+Built for **H0: Hack the Zero Stack** (Vercel + AWS Databases). Track: Monetizable B2C.
+
+## The thesis: intents → intents (one engine, N configs)
+
+A category is **just a config object** ([src/lib/categories.ts](src/lib/categories.ts)).
+The matching engine ([src/lib/engine.ts](src/lib/engine.ts)) is generic — it never
+mentions coffee/sports/travel by name. Adding *pickleball*, *roommate*, or
+*coworking* is a new object, not new engine code. That's the platform.
+
+## The engine has three layers
+
+1. **Hard filters** — deal-breakers *eliminate*, never rank (time overlap, budget
+   overlap, verified-only, city). Wrong matches never appear.
+2. **Soft signals** — a transparent weighted 0–100 score. Every point is traceable
+   to a field. No black box.
+3. **Conflict rules — the honesty layer.** Surfaces *why not* even on strong
+   matches, and flags some matches **"we don't recommend this one."** No other
+   matching app tells you no.
+
+**Vibe** (the fuzzy 20%) uses **pgvector cosine similarity computed in SQL**
+([src/lib/matches.ts](src/lib/matches.ts)). The LLM, when present, only *phrases*
+the result — the database decides.
+
+## The database matters to the product
+
+Amazon Aurora PostgreSQL (pgvector) isn't just storing users — it **is** the engine:
+hard constraints in `WHERE`, soft ranking over `attributes` JSONB, and vibe
+similarity via the `<=>` operator, in one query.
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
+npm install
+npm run db:up      # Postgres + pgvector via Docker (port 5433)
+npm run seed       # realistic demo data (incl. a deliberately bad match)
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Optional: set `ANTHROPIC_API_KEY` to enable LLM extraction of the one-sentence
+intent. Without it, a deterministic heuristic fills the card.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Demo flow
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Pick a category → write **one sentence** → watch it become a structured Intent Card.
+2. See ranked matches with a **traceable score breakdown**.
+3. See a **great** match, and a **⚠️ "don't recommend"** match (the moat).
+4. Same engine across coffee / sports / travel — three contrasting axes.
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js 16 (App Router) on Vercel
+- Amazon Aurora PostgreSQL + pgvector (local: dockerized `pgvector/pgvector:pg16`)
+- `pg` for queries; local hashing embedding (swap for Voyage AI in prod)

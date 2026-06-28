@@ -1,0 +1,21 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: loopin-db
+    environment:
+      POSTGRES_USER: loopin
+      POSTGRES_PASSWORD: loopin
+      POSTGRES_DB: loopin
+    ports:
+      - "5433:5432"
+    volumes:
+      - loopin-data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loopin -d loopin"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  loopin-data:
