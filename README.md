@@ -1,10 +1,14 @@
-# LoopIn — the matching layer for real-life intent
+# LoopIn - the matching layer for real-life intent
 
-You don't browse people. You post a **plan**. One engine matches any intent —
-coffee, sports, travel, and beyond — on timing, location, vibe, and trust, then
+**Live demo:** https://loopin-pied.vercel.app
+**Video:** https://youtu.be/v37ixsdrwz8
+
+You don't browse people. You post a **plan**. One engine matches any intent
+(coffee, sports, travel, and beyond) on timing, location, vibe, and trust, then
 **honestly** tells you who fits, who doesn't, and *why*.
 
 Built for **H0: Hack the Zero Stack** (Vercel + AWS Databases). Track: Monetizable B2C.
+Backed by **Amazon Aurora PostgreSQL + pgvector**.
 
 ## The thesis: intents → intents (one engine, N configs)
 
